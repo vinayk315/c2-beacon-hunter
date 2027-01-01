@@ -1,0 +1,41 @@
+<!-- Rules for the alert file of C2 Beacon Hunter. Installation: see README.md in this folder. -->
+<group name="beaconhunter,">
+
+  <rule id="100300" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="beaconhunter.id">\.+</field>
+    <description>Beacon Hunter: $(beaconhunter.summary)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100301" level="8">
+    <if_sid>100300</if_sid>
+    <field name="beaconhunter.level">^medium$</field>
+    <description>Possible malware: $(beaconhunter.summary)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100302" level="12">
+    <if_sid>100300</if_sid>
+    <field name="beaconhunter.level">^high$</field>
+    <description>Likely malware: $(beaconhunter.summary)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100303" level="12">
+    <if_sid>100302</if_sid>
+    <field name="beaconhunter.kind">^tunnel$</field>
+    <description>Likely data theft through DNS: $(beaconhunter.summary)</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

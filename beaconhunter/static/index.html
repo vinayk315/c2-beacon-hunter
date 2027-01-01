@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="{{ token }}">
+<title>C2 Beacon Hunter</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" type="module"></script>
+</head>
+<body>
+<header>
+  <h1><img src="/static/icon.svg" alt="" width="28" height="28">C2 Beacon Hunter</h1>
+  <div id="source" hidden><strong id="title"></strong><span id="facts"></span></div>
+  <nav>
+    <a id="report" class="button" href="/report" hidden>Download report</a>
+    <button id="again" type="button" hidden>Open something else</button>
+  </nav>
+</header>
+
+<main>
+  <p id="message" role="alert" hidden></p>
+
+  <section id="start" hidden>
+    <h2>Malware has a heartbeat. Find the computer that calls home.</h2>
+    <canvas id="hero" role="img" aria-label="Two traces. A person's connections come in uneven bursts. Malware's connections are as regular as a heartbeat."></canvas>
+    <div class="ways">
+      <div><h3>Watch an attack</h3><p>Plays a made-up day in an office with four hidden attacks. Nothing is sent to your network.</p>
+        <button id="demo" type="button" class="main">Play the demo day</button></div>
+      <div><h3>Check a recording</h3><p>A Wireshark capture, or Zeek logs such as conn.log, dns.log and ssl.log. You can also drop files here.</p>
+        <button id="open" type="button">Choose files</button><input id="files" type="file" multiple hidden></div>
+      <div><h3>Follow Zeek live</h3><p>Point it at the folder where Zeek writes its logs. New findings appear by themselves.</p>
+        <form id="follow"><label class="sr" for="folder">Folder with Zeek logs</label><input id="folder" placeholder="/opt/zeek/logs/current" autocomplete="off" spellcheck="false"><button>Follow</button></form></div>
+    </div>
+  </section>
+
+  <section id="reading" hidden><div class="beat" aria-hidden="true"></div><p role="status">Reading and measuring. A large recording can take a minute.</p></section>
+
+  <section id="work" hidden>
+    <div id="suggest" class="note" hidden></div>
+    <div class="stage">
+      <canvas id="net" role="img" aria-label="Computers on the left, the places they contact on the right. Every contact is a moving dot."></canvas>
+    </div>
+    <div id="player">
+      <button id="play" type="button" aria-label="Play"></button>
+      <div class="time"><div id="flags"></div><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Time in the recording"></div>
+      <output id="clock"></output>
+      <label>Speed <select id="speed"><option value="180">Slow</option><option value="90" selected>Normal</option><option value="30">Fast</option></select></label>
+    </div>
+    <p id="live" class="note" hidden></p>
+    <p id="note" class="note" hidden></p>
+
+    <div class="columns">
+      <div>
+        <h2 id="count" aria-live="polite"></h2>
+        <ol id="suspects"></ol>
+        <details id="shared"><summary></summary><table></table></details>
+        <details id="trusted"><summary></summary><table></table></details>
+      </div>
+      <aside id="detail" aria-label="Details of the selected finding" tabindex="-1"></aside>
+    </div>
+  </section>
+</main>
+<footer>Runs only on this computer. Version {{ version }}</footer>
+</body>
+</html>

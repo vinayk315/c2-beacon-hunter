@@ -1,0 +1,6 @@
+-r requirements.txt
+hypothesis>=6.130
+mypy>=1.15
+pip-audit>=2.9
+pytest>=8.3
+ruff>=0.12

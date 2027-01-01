@@ -1,0 +1,87 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: {python-version: "${{ matrix.python }}"}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check
+      - run: ruff format --check
+      - run: mypy --strict --ignore-missing-imports beaconhunter tools
+      - run: python -m pytest
+      - run: pip-audit -r requirements.txt
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: {python-version: "3.14"}
+      - run: python -m pip install -r requirements-dev.txt playwright axe-playwright-python
+      - run: playwright install --with-deps chromium
+      - run: python -m pytest tests/test_browser.py
+
+  real-recordings:
+    # The published results must stay true. See docs/RESULTS.md.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: {python-version: "3.14"}
+      - run: python -m pip install -r requirements.txt
+      - run: python tools/evaluate.py
+
+  windows-start:
+    # What a person does: double-click the starter and see the page.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: {python-version: "3.12"}
+      - shell: cmd
+        run: |
+          call "Start Beacon Hunter.bat" prepare || exit /b 1
+          call "Start Beacon Hunter.bat" prepare || exit /b 1
+      - shell: pwsh
+        run: |
+          Start-Process -FilePath ".\Start Beacon Hunter.bat" -ArgumentList "--no-browser" -WindowStyle Hidden
+          foreach ($try in 1..30) {
+            Start-Sleep 1
+            try { $page = Invoke-WebRequest http://127.0.0.1:8070 -UseBasicParsing } catch { continue }
+            if ($page.Content -match 'C2 Beacon Hunter') { exit 0 }
+          }
+          exit 1
+
+  breachgrid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {repository: vinayk315/BreachGrid, path: other}
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: {python-version: "3.14"}
+      - run: python -m pip install -r requirements.txt
+      - run: python tools/breachgrid_test.py other
