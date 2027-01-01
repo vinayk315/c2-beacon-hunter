@@ -157,7 +157,9 @@ function paintTexts(now) {
   $('player').hidden = data.live
   $('live').hidden = !data.live
   const where = data.targets.length ? ` New findings are also sent to ${data.targets.map((name) => (name === 'file' ? 'the alert file' : 'BreachGrid')).join(' and ')}.` : ''
-  $('live').textContent = `Following the last 24 hours. Newest record: ${time(data.end)} UTC.${where}`
+  const waiting = data.live && !data.connections && !data.lookups
+  $('live').textContent = waiting ? 'Waiting for the first records. Nothing readable is in this folder yet.' : `Following the last 24 hours. Newest record: ${time(data.end)} UTC.${where}`
+  $('report').hidden = waiting
   $('play').className = state.playing ? 'playing' : ''
   $('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Play')
 
@@ -220,10 +222,10 @@ function paintSuspects(now) {
     return make('li', {}, row)
   })
   if (!list.length) {
-    const words = state.clock >= state.data.end - 1
+    const words = !state.data.connections && !state.data.lookups ? 'There is nothing to measure yet.' : state.clock >= state.data.end - 1
       ? 'Nothing here keeps a suspicious rhythm. That is a good sign, but not a guarantee.'
       : 'A rhythm needs at least 12 contacts before it can be measured.'
-    $('suspects').replaceChildren(make('li', { class: 'calm', text: words }))
+    $('suspects').replaceChildren(make('li', {}, make('p', { class: 'calm', text: words })))
     return
   }
   $('suspects').replaceChildren(...list)
@@ -372,17 +374,17 @@ function drawStrip(canvas) {
 
 /** Each dot is one waiting time. A beacon makes a flat line, a person makes a cloud. */
 function drawGaps(canvas, item) {
-  const { times } = state.data.tracks[item.id] ?? { times: [] }
+  const track = state.data.tracks[item.id]
   if (!canvas?.clientWidth) return
   const [pen, width, height] = surface(canvas)
   paper(pen, width, height)
-  const gaps = times.slice(1).map((at, index) => [at, at - times[index]]).filter(([at]) => at <= state.clock)
+  const gaps = (track?.gaps ?? []).filter(([at]) => at <= state.clock)
   if (!gaps.length) return
   const top = Math.max(item.interval * 2.2, 1), length = Math.max(1, state.data.end - state.data.start)
   const y = (gap) => height - 8 - (height - 26) * Math.min(1, gap / top)
   pen.fillStyle = INK
   for (const [at, gap] of gaps) pen.fillRect(width * (at - state.data.start) / length - 1.25, y(gap) - 1.25, 2.5, 2.5)
-  const words = `usually ${span(item.interval)}`
+  const words = item.reasons[0].text.startsWith('No fixed') ? 'no fixed waiting time' : `usually ${span(item.interval)}`
   pen.font = '600 13px Archivo, sans-serif'
   const room = pen.measureText(words).width + 12
   pen.fillStyle = '#ffffff'

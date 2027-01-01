@@ -76,7 +76,7 @@ footer { padding: 14px 28px; color: var(--soft); font-size: 14px; border-top: 1p
 .suspect canvas { display: block; width: 100%; height: 56px; margin-top: 6px; grid-column: 2; }
 .fresh { animation: fresh 2.4s ease-out; }
 @keyframes fresh { from { background: #ffd9d6; } to { background: transparent; } }
-.calm { color: var(--soft); padding: 10px 0 24px; max-width: 60ch; }
+.calm { color: var(--soft); padding: 12px 0; max-width: 60ch; }
 details { margin-top: 20px; }
 summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 15px; }

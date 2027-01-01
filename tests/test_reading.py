@@ -20,7 +20,7 @@ ROW = "1700000000.5\tC1\t10.0.0.5\t50000\t203.0.113.9\t443\ttcp\tssl\t1.5\t230\t
 
 class TestZeek:
     def read(self, tmp_path, text, name="conn.log"):
-        (tmp_path / name).write_text(text)
+        (tmp_path / name).write_text(text, encoding="utf-8")
         return load([tmp_path])
 
     def test_text_log(self, tmp_path):
@@ -56,6 +56,10 @@ class TestZeek:
         row = {"ts": "2023-11-14T22:13:20.5Z", "uid": "C1", "id.orig_h": "10.0.0.5", "id.resp_h": "203.0.113.9", "id.resp_p": 443}
         found = self.read(tmp_path, json.dumps(row | {"proto": "tcp"}) + '\n{"broken\n')
         assert found.connections[0].time == 1700000000.5 and found.unreadable == 1
+        assert (
+            self.read(tmp_path, json.dumps(row | {"ts": "2023-11-14T22:13:20+00:00", "proto": "tcp"})).connections[0].time
+            == 1700000000
+        )
 
     def test_gzip_in_dated_folders(self, tmp_path):
         folder = tmp_path / "2023-11-14"

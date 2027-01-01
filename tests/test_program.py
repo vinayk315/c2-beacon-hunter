@@ -265,6 +265,13 @@ def test_the_demo(page):
     assert len(flow["computers"]) == 27 and len(flow["marks"]) > 5000
 
 
+def test_waiting_times_are_right_when_there_are_very_many(monkeypatch):
+    monkeypatch.setattr("beaconhunter.session.MOST_MARKS", 50)
+    found = hunt(traffic(crowd(), contacts(steps(300)))).findings[0]
+    track = Session(Store()).track(found)
+    assert len(track["times"]) <= 50 and {gap for _, gap in track["gaps"]} == {300.0}
+
+
 def test_trusting_and_deciding(page, made_up_day):
     page.post("/api/demo", json={})
     data = ready(page)

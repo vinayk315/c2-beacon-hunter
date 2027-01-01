@@ -133,8 +133,9 @@ class Session:
             due = 0.0
             try:
                 while not view.stop.is_set():
+                    was_empty = not view.traffic.connections
                     view.traffic = watcher.poll()
-                    if time.monotonic() >= due:
+                    if time.monotonic() >= due or (was_empty and view.traffic.connections):
                         self.look(view)
                         due = time.monotonic() + ANALYSE
                     view.stop.wait(POLL)
@@ -225,8 +226,10 @@ class Session:
 
     def track(self, item: Finding) -> dict[str, Any]:
         marks = thin(list(zip(item.times, item.sizes, strict=True)), MOST_MARKS)
+        gaps = [(round(time, 1), round(time - last, 2)) for last, time in zip(item.times, item.times[1:], strict=False)]
         return {
             "times": [round(time, 1) for time, _ in marks],
+            "gaps": thin(gaps, MOST_MARKS),  # measured before thinning, or they would be too long
             "sizes": [size for _, size in marks],
             "lasted": thin(item.lasted, MOST_MARKS),
         }

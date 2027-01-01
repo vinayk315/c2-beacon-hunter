@@ -42,7 +42,8 @@ def moment(row: Row) -> float:
     try:
         return float(value)
     except ValueError:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+        text, fraction = str(value), "%S.%f" if "." in str(value) else "%S"
+        return datetime.strptime(text, f"%Y-%m-%dT%H:%M:{fraction}%z").timestamp()  # fromisoformat is stricter in Python 3.10
 
 
 def items(row: Row, key: str) -> tuple[str, ...]:

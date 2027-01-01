@@ -128,6 +128,15 @@ def test_a_wrong_file_is_explained(page, tmp_path):
     sync_api.expect(page.get_by_role("button", name="Choose files")).to_be_visible()
 
 
+def test_an_empty_live_folder_says_that_it_waits(page, tmp_path):
+    page.get_by_label("Folder with Zeek logs").fill(str(tmp_path))
+    page.get_by_role("button", name="Follow").click()
+    sync_api.expect(page.locator("#live")).to_contain_text("Waiting for the first records")
+    (tmp_path / "conn.log").write_text(HEAD + CONN + "".join(row(at, f"C{index}") for index, at in enumerate(steps(300))))
+    sync_api.expect(page.locator(".suspect")).to_have_count(1, timeout=30_000)
+    sync_api.expect(page.locator("#live")).to_contain_text("Following the last 24 hours")
+
+
 def test_it_fits_a_phone(page):
     page.set_viewport_size({"width": 375, "height": 740})
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
